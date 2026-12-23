@@ -6,6 +6,7 @@ import org.voidteam.engine.core.GameEngine;
 import org.voidteam.games.demo.MovingRectangleDemo;
 import org.voidteam.games.pong.PongGame;
 import org.voidteam.games.tron.TronGame;
+import org.voidteam.games.tanks.TankGame;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
@@ -38,10 +39,15 @@ public class Lwjgl3Launcher {
                     new GameEngine(new TronGame()),
                     getDefaultConfiguration()
                 );
+	    case "tanks":
+    	         return new Lwjgl3Application(
+    		    new GameEngine(new TankGame()),
+    		    getDefaultConfiguration()
+   		 );	
 
             default:
                 System.out.println("Este juego no esta presente: " + game);
-                System.out.println("Opciones disponibles: pong, demo, tron");
+		System.out.println("Opciones disponibles: pong, demo, tron, tanks");
                 return null;
         }
     }

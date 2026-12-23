@@ -1,5 +1,10 @@
 README.md
 libgdx.png
 pelota.png
+tanks/README.md
+tanks/floor.png
+tanks/obstacle.png
+tanks/player1.png
+tanks/player2.png
 tron/player1.png
 tron/player2.png
