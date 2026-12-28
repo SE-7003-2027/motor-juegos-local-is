@@ -39,15 +39,16 @@ public class Lwjgl3Launcher {
                     new GameEngine(new TronGame()),
                     getDefaultConfiguration()
                 );
-	    case "tanks":
-    	         return new Lwjgl3Application(
-    		    new GameEngine(new TankGame()),
-    		    getDefaultConfiguration()
-   		 );	
+
+            case "tanks":
+                return new Lwjgl3Application(
+                    new GameEngine(new TankGame()),
+                    getDefaultConfiguration()
+                );
 
             default:
                 System.out.println("Este juego no esta presente: " + game);
-		System.out.println("Opciones disponibles: pong, demo, tron, tanks");
+                System.out.println("Opciones disponibles: pong, demo, tron, tanks");
                 return null;
         }
     }

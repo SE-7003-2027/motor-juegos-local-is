@@ -4,7 +4,7 @@ Archivos:
 - `floor.png`: textura del suelo de la arena.
 - `obstacle.png`: bloque de obstáculo.
 - `player1.png`: tanque azul del jugador 1.
-- `player2.png`: tanque rojo del jugador 2.
+- `player2.png`: tanque verde del jugador 2.
 
 ## Fuente y licencia
 

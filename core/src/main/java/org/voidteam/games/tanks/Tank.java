@@ -2,33 +2,32 @@ package org.voidteam.games.tanks;
 
 import org.voidteam.engine.api.Bounds2D;
 
-/**
- * Representa un tanque dentro de la partida.
- */
 final class Tank {
-
     static final float SIZE = 40f;
+
+    // El mismo dato orienta la imagen, el movimiento y el disparo.
+    enum Direction {
+        UP(0, 1, 0), DOWN(0, -1, 180), LEFT(-1, 0, 90), RIGHT(1, 0, -90);
+
+        final int dx;
+        final int dy;
+        final int degrees;
+
+        Direction(int dx, int dy, int degrees) {
+            this.dx = dx;
+            this.dy = dy;
+            this.degrees = degrees;
+        }
+    }
 
     private float x;
     private float y;
-    private float rotation;
+    private Direction direction = Direction.UP;
+    private int lives = 3;
+    private int cooldown;
 
     Tank(float x, float y) {
-        this.x = x;
-        this.y = y;
-        this.rotation = 0f;
-    }
-
-    float getX() {
-        return x;
-    }
-
-    float getY() {
-        return y;
-    }
-
-    float getRotation() {
-        return rotation;
+        setPosition(x, y);
     }
 
     Bounds2D getBounds() {
@@ -40,7 +39,30 @@ final class Tank {
         this.y = y;
     }
 
-    void setRotation(float rotation) {
-        this.rotation = rotation;
+    Direction getDirection() {
+        return direction;
+    }
+
+    void face(Direction direction) {
+        this.direction = direction;
+    }
+
+    int getLives() {
+        return lives;
+    }
+
+    void takeHit() {
+        lives = Math.max(0, lives - 1);
+    }
+
+    boolean tryFire(boolean pressed) {
+        if (cooldown > 0) {
+            cooldown--;
+        }
+        if (!pressed || cooldown > 0) {
+            return false;
+        }
+        cooldown = TankMatch.STEPS_PER_SECOND * 4 / 10; // 0.4 segundos
+        return true;
     }
 }
