@@ -2,7 +2,7 @@
 
 Motor modular para desarrollar juegos multijugador locales en 2D. El proyecto busca proporcionar componentes reutilizables para crear distintos juegos competitivos que puedan ejecutarse en una misma computadora y utilizar teclado (y/o posiblemente controles) como dispositivos de entrada.
 
-> **Estado del proyecto:** Sprint 3: Contrato motor-juego, integración de Pong como primer juego.
+> **Estado del proyecto:** el motor es el producto; Pong, Tron, Tanks y la demo son ejemplos de uso.
 
 ## Equipo: Void Team
 
@@ -79,22 +79,15 @@ El repositorio es un proyecto Gradle con dos módulos, `core` y `lwjgl3`:
 
 ```text
 motor-juegos-local-is/
-├── core/                              # Motor y juegos (módulo Gradle)
-│   └── src/
-│       ├── main/java/org/voidteam/
-│       │   ├── engine/
-│       │   │   ├── api/               # Contratos públicos: LocalGame, GameContext,
-│       │   │   │                      # PlayerInput, PlayerAction, Renderer2D
-│       │   │   └── core/              # Implementaciones: GameEngine, KeyboardInput,
-│       │   │                          # LibGdxRenderer2D
-│       │   └── games/
-│       │       ├── demo/              # MovingRectangleDemo (demo del Sprint 2)
-│       │       └── pong/              # PongGame
-│       └── test/java/org/voidteam/games/pong/
-│                                      # PongGameTest
-├── lwjgl3/                           # Lanzador de escritorio (Lwjgl3Launcher)
-├── assets/                            # Recursos del juego
-└── docs/                              # Documentación (PRD.md)
+├── core/src/
+│   ├── main/java/org/voidteam/
+│   │   ├── engine/api/      # Contratos públicos, Bounds2D y Collisions2D
+│   │   ├── engine/core/     # GameEngine, KeyboardInput, LibGdxRenderer2D
+│   │   └── games/           # demo, pong, tron, tanks
+│   └── test/java/org/voidteam/  # Pruebas de API, motor y juegos
+├── lwjgl3/                  # Lanzador de escritorio
+├── assets/                  # Imágenes (tron/, tanks/)
+└── docs/                    # PRD.md
 ```
 
 La regla principal es que los juegos usan las interfaces públicas del paquete `engine`, pero el motor no depende de ningún juego concreto.
@@ -124,28 +117,6 @@ Las responsabilidades de coordinación, revisión, integración y documentación
 - Guía para desarrollar e integrar un juego nuevo.
 - Distribución ejecutable de la versión final.
 
-
-## Estado actual
-
-Durante el Sprint 3 se implementó y verificó la integración de Pong como un juego, este utiliza las capacidades del motor.
-
-Actualmente se cuenta con:
-
-- Implementación de `PongGame` como un juego independiente mediante la interfaz `LocalGame`.
-- Separación entre el juego y las implementaciones específicas de libGDX mediante los servicios del motor.
-- Entrada de los jugadores mediante `PlayerInput`.
-- Renderizado mediante `Renderer2D`.
-- Actualización del juego mediante `deltaTime`.
-- Soporte para dos jugadores en una misma computadora.
-- Movimiento automático de la pelota.
-- Colisiones entre la pelota y las paletas.
-- Sistema de puntuación.
-- Condición de victoria al llegar a 5 puntos.
-- Reinicio de la partida después de finalizar (Siempre y cuando hagas una nueva pulsación de las teclas `↑` o `w` )
-- Pruebas automatizadas para comprobar la integración básica de `PongGame` con los servicios del motor.
-- Ejecución de Pong mediante LWJGL3.
-
-La partida de Pong fue probada manualmente y se verificó que ambos jugadores pueden controlar sus paletas, que la pelota se mueve automáticamente, que la partida termina cuando un jugador llega a 5 puntos y que puede reiniciarse mediante la tecla de flecha arriba `↑` si eres el jugador 2 o la tecla `w` si eres el jugador 1. Mantener la tecla presionada al finalizar la partida no provoca un reinicio automático.
 
 ## Arquitectura
 
@@ -267,7 +238,9 @@ gradlew.bat lwjgl3:run --args="demo"
 Las opciones disponibles son:
 
 - `pong`: inicia Pong.
-- `demo`: inicia el juego de demostración.
+- `tron`: inicia Tron.
+- `tanks`: inicia Tanks.
+- `demo`: inicia la demo técnica.
 - Sin argumentos: inicia Pong.
 - Cualquier otro argumento: muestra un mensaje indicando que el juego no es reconocido y muestra las opciones disponibles, sin iniciar ningún juego.
 
@@ -283,6 +256,61 @@ Pong es un juego para dos jugadores:
 - Una aclaración útil es que para reiniciar la partida, la tecla debe soltarse y volver a presionarse. Mantener la tecla presionada cuando termina la partida no provoca un reinicio automático.
 
 Los controles son gestionados por el servicio de entrada del motor. Pong no consulta directamente el teclado de libGDX.
+
+### Tron
+
+```bash
+./gradlew lwjgl3:run --args="tron"
+```
+
+En Windows: `gradlew.bat lwjgl3:run --args="tron"`
+
+- Jugador 1 (azul): `W`, `A`, `S`, `D`. Jugador 2 (naranja): flechas.
+- Pierde quien choca con una pared o un rastro. Si ambos chocan a la vez, hay empate.
+- No se puede invertir la dirección.
+- Al terminar, suelta y pulsa `W` o `↑` para reiniciar.
+
+### Tanks
+
+```bash
+./gradlew lwjgl3:run --args="tanks"
+```
+
+En Windows: `gradlew.bat lwjgl3:run --args="tanks"`
+
+- Jugador 1: `WASD` y `Espacio`. Jugador 2: flechas y `Enter`.
+- Cada jugador tiene 3 vidas. Las paredes se destruyen tras 5 impactos.
+- Al terminar, pulsa `Espacio` o `Enter` para reiniciar.
+
+## Imágenes en el motor
+
+Guarda las imágenes en `assets/` y usa la ruta relativa a esa carpeta:
+
+```java
+renderer.drawImage("tron/player1.png", x, y, ancho, alto);
+renderer.drawImage("tron/player1.png", x, y, ancho, alto, 90f); // rotada
+```
+
+El motor carga cada textura una sola vez y la libera al cerrar. Los juegos no deben liberarlas.
+
+## Estado actual
+
+**Disponible**
+
+- Entrada de dos jugadores, incluida la acción de disparo.
+- Rectángulos, texto, imágenes y rotación.
+- Detección de colisiones rectangulares.
+- Pong, Tron, Tanks y demo técnica (movimiento, imágenes y rotación).
+
+**Pendiente**
+
+- Menú de selección de juego.
+- Música y efectos de sonido.
+- Mostrar disparo y colisiones en la demo.
+
+**Opcional**
+
+- Hasta cuatro jugadores y soporte para controles.
 
 ## Fuera del alcance
 
